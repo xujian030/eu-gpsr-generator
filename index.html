@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>EU GPSR 合规标签与 10 国说明书生成器 · Pod D</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --ink: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --emerald: #059669;
+    --emerald-hover: #047857;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  /* 顶部商业转化提示条 */
+  .promo-strip {
+    background: linear-gradient(90deg, #0f172a, #1e3a8a, #047857);
+    color: #fff;
+    padding: 8px 20px;
+    font-size: 12.5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    text-align: center;
+  }
+  .promo-strip a {
+    color: #fef08a;
+    font-weight: 700;
+    text-decoration: underline;
+  }
+  /* 顶部导航栏 */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-badge {
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+    background: linear-gradient(135deg, #1e3a8a, #2563eb);
+    color: #fff;
+    font-weight: 800;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    letter-spacing: 0.5px;
+  }
+  .brand h1 { margin: 0; font-size: 16px; font-weight: 700; line-height: 1.2; }
+  .brand p { margin: 0; font-size: 11.5px; color: var(--muted); }
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .quota-pill {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    color: #1e40af;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+  .quota-pill.pro {
+    background: #ecfdf5;
+    border-color: #6ee7b7;
+    color: #065f46;
+  }
+  .btn {
+    border: 1px solid transparent;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-dark { background: #0f172a; color: #fff; }
+  .btn-dark:hover { background: #1e293b; }
+  .btn-outline { background: #fff; color: var(--ink); border-color: #cbd5e1; }
+  .btn-outline:hover { background: #f1f5f9; }
+  .btn-emerald {
+    background: linear-gradient(135deg, #059669, #047857);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(5,150,105,0.28);
+  }
+  .btn-emerald:hover { filter: brightness(1.06); }
+  .btn-sm { padding: 6px 11px; font-size: 12px; }
+
+  /* 主体双栏布局 */
+  .container {
+    max-width: 1440px;
+    margin: 20px auto;
+    padding: 0 20px 40px;
+    display: grid;
+    grid-template-columns: 440px 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+  @media (max-width: 1024px) {
+    .container { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: 0 1px 3px rgba(15,23,42,0.04);
+    overflow: hidden;
+  }
+  .card-head {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .card-head h2 { margin: 0; font-size: 14.5px; font-weight: 700; }
+  .card-body { padding: 16px 18px; }
+
+  /* 表单控件 */
+  .section-title {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: var(--primary);
+    margin: 14px 0 8px;
+    padding-bottom: 4px;
+    border-bottom: 1px dashed var(--border);
+  }
+  .section-title:first-child { margin-top: 0; }
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
+  .field.full { grid-column: 1 / -1; }
+  .field label { font-size: 12px; font-weight: 600; color: #334155; }
+  .field input, .field textarea {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    font-size: 13px;
+    font-family: inherit;
+    color: var(--ink);
+    background: #fff;
+  }
+  .field input:focus, .field textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.12);
+  }
+  .chip-group { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 9px;
+    border: 1px solid #cbd5e1;
+    border-radius: 999px;
+    font-size: 12px;
+    cursor: pointer;
+    user-select: none;
+    background: #fff;
+  }
+  .chip input { margin: 0; accent-color: var(--primary); }
+  .chip.active {
+    background: #eff6ff;
+    border-color: #93c5fd;
+    color: #1d4ed8;
+    font-weight: 600;
+  }
+
+  /* 预览区 */
+  .tabs { display: flex; gap: 6px; }
+  .tab-btn {
+    border: none;
+    background: #f1f5f9;
+    color: #475569;
+    padding: 7px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .tab-btn.active { background: var(--ink); color: #fff; }
+  .trial-banner {
+    background: #fffbeb;
+    border-bottom: 1px solid #fde68a;
+    color: #92400e;
+    padding: 10px 18px;
+    font-size: 12.5px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .trial-banner.hidden { display: none; }
+  .label-canvas-wrap {
+    padding: 36px 20px;
+    background: radial-gradient(#cbd5e1 1px, transparent 1px) #f1f5f9;
+    background-size: 16px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    min-height: 460px;
+    justify-content: center;
+  }
+  .label-frame {
+    position: relative;
+    background: #fff;
+    padding: 14px;
+    border-radius: 12px;
+    box-shadow: 0 18px 40px rgba(15,23,42,0.14);
+    border: 1px solid #e2e8f0;
+    overflow: hidden;
+  }
+  .label-svg-box {
+    width: 490px;
+    max-width: 100%;
+    aspect-ratio: 70 / 40;
+  }
+  .label-svg-box svg { width: 100%; height: 100%; display: block; }
+  /* 体验版预览水印浮层 */
+  .preview-watermark {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .preview-watermark span {
+    transform: rotate(-18deg);
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    color: rgba(220, 38, 38, 0.22);
+    border: 2px dashed rgba(220, 38, 38, 0.28);
+    padding: 6px 16px;
+    border-radius: 8px;
+    white-space: nowrap;
+  }
+  .preview-watermark.hidden { display: none; }
+  .spec-badges { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+  .spec-badge {
+    font-size: 12px;
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    padding: 4px 10px;
+    border-radius: 999px;
+    color: #334155;
+  }
+  .manual-iframe { width: 100%; height: 760px; border: none; background: #fff; display: block; }
+  .status-bar {
+    padding: 10px 18px;
+    font-size: 12px;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .status-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #10b981;
+    margin-right: 6px;
+  }
+  .status-dot.warn { background: #f59e0b; }
+
+  /* 弹窗（面包多卡密兑换） */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15,23,42,0.55);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    width: 100%;
+    max-width: 460px;
+    background: #fff;
+    border-radius: 14px;
+    box-shadow: 0 24px 50px rgba(15,23,42,0.28);
+    overflow: hidden;
+  }
+  .modal-head {
+    padding: 16px 20px;
+    background: linear-gradient(135deg, #0f172a, #1e3a8a);
+    color: #fff;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .modal-head h3 { margin: 0; font-size: 15px; }
+  .modal-close {
+    background: none;
+    border: none;
+    color: #cbd5e1;
+    font-size: 20px;
+    cursor: pointer;
+  }
+  .modal-body { padding: 20px; }
+  .pricing-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+  }
+  .price-tag { font-size: 24px; font-weight: 800; color: #059669; }
+  .msg-box {
+    margin-top: 10px;
+    padding: 9px 12px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    display: none;
+  }
+  .msg-box.ok { display: block; background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+  .msg-box.err { display: block; background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+</style>
+</head>
+<body>
+
+<div class="promo-strip">
+  <span>EU GPSR 2024/2026 强制合规：30 秒出 70×40mm 矢量热敏标签 + 10 国语言 A4/A5 说明书（折合仅 ¥0.6/SKU）</span>
+  <a id="promo-pay-link" href="{{MBD_PAY_URL}}" target="_blank" rel="noopener">立即 ¥29.9 购买 50 SKU 卡密（支付宝自动发码）&rarr;</a>
+</div>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-badge">GPSR</div>
+    <div>
+      <h1>Temu / SHEIN 欧洲站 GPSR 合规生成器</h1>
+      <p>70×40mm 印刷级矢量合规标签 + 10 国语言安全说明书 · 符合 Regulation (EU) 2023/988</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <span class="quota-pill" id="quota-pill">免费体验：剩余 2 次</span>
+    <button class="btn btn-outline" onclick="openRedeemModal()">输入卡密兑换</button>
+    <a id="top-pay-btn" class="btn btn-emerald" href="{{MBD_PAY_URL}}" target="_blank" rel="noopener">
+      ¥29.9 购买 50 SKU 卡密（支付宝自动发码）
+    </a>
+  </div>
+</header>
+
+<main class="container">
+  <!-- 左侧：商品参数与合规要素配置 -->
+  <section class="card">
+    <div class="card-head">
+      <h2>1. 填写商品与 EU GPSR 合规信息</h2>
+      <button class="btn btn-outline btn-sm" onclick="loadDemoData()">重置示例</button>
+    </div>
+    <div class="card-body">
+      <div class="section-title">产品基础信息（Model / Batch / 条码）</div>
+      <div class="form-grid">
+        <div class="field full">
+          <label>产品英文名称 (Product Name)</label>
+          <input id="product_name" type="text" placeholder="e.g. Silicone Magnetic Building Blocks Set" />
+        </div>
+        <div class="field">
+          <label>型号 / SKU</label>
+          <input id="sku" type="text" placeholder="TM-BLK-2026-36" />
+        </div>
+        <div class="field">
+          <label>生产批次号 (Batch No.)</label>
+          <input id="batch_no" type="text" placeholder="BN20261205A" />
+        </div>
+        <div class="field">
+          <label>条码内容 (Code 128)</label>
+          <input id="barcode_value" type="text" placeholder="留空默认使用 SKU" />
+        </div>
+        <div class="field">
+          <label>原产地 (Origin)</label>
+          <input id="origin" type="text" value="Made in China" />
+        </div>
+        <div class="field">
+          <label>主要材质 (Material)</label>
+          <input id="material" type="text" placeholder="Food-Grade Silicone, ABS" />
+        </div>
+        <div class="field">
+          <label>适用年龄 (Age Grade)</label>
+          <input id="age_grade" type="text" placeholder="3+ Years" />
+        </div>
+      </div>
+
+      <div class="section-title">制造商信息 (Manufacturer)</div>
+      <div class="form-grid">
+        <div class="field full">
+          <label>制造商英文名称</label>
+          <input id="mfr_name" type="text" />
+        </div>
+        <div class="field full">
+          <label>制造商完整地址（英文）</label>
+          <input id="mfr_address" type="text" />
+        </div>
+        <div class="field full">
+          <label>制造商合规联系邮箱</label>
+          <input id="mfr_email" type="email" />
+        </div>
+      </div>
+
+      <div class="section-title">欧盟负责人 / 欧代 (EC REP)</div>
+      <div class="form-grid">
+        <div class="field full">
+          <label>欧代机构名称</label>
+          <input id="rep_name" type="text" />
+        </div>
+        <div class="field full">
+          <label>欧盟境内地址</label>
+          <input id="rep_address" type="text" />
+        </div>
+        <div class="field full">
+          <label>欧代联系邮箱</label>
+          <input id="rep_email" type="email" />
+        </div>
+      </div>
+
+      <div class="section-title">安全警示图标 &amp; 说明书语言</div>
+      <div class="field">
+        <label>勾选合规矢量图标（自动排版至 70×40mm 右侧）</label>
+        <div class="chip-group" id="icon-chips"></div>
+      </div>
+      <div class="field">
+        <label>补充特定安全警示语（将置顶显示在 10 国说明书警示区）</label>
+        <textarea id="custom_warning" rows="2"></textarea>
+      </div>
+      <div class="field">
+        <label>目标欧盟语言（默认全选 10 国）</label>
+        <div class="chip-group" id="lang-chips"></div>
+      </div>
+
+      <div style="margin-top:14px;display:flex;gap:10px;">
+        <button class="btn btn-primary" style="flex:1;justify-content:center;" onclick="generateNow(true)">
+          立即生成合规套件（消耗 1 额度）
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 右侧：实时预览与一键导出 -->
+  <section class="card">
+    <div class="card-head">
+      <div class="tabs">
+        <button class="tab-btn active" id="tab-label" onclick="switchTab('label')">70×40mm 合规标签</button>
+        <button class="tab-btn" id="tab-manual" onclick="switchTab('manual')">10 国安全说明书</button>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-outline btn-sm" onclick="exportWithQuotaCheck(downloadSvg)">下载矢量 SVG</button>
+        <button class="btn btn-dark btn-sm" onclick="exportWithQuotaCheck(openPrintLabel)">打印 / 另存标签 PDF</button>
+        <button class="btn btn-primary btn-sm" onclick="exportWithQuotaCheck(openPrintManual)">打印 / 另存说明书 PDF</button>
+        <button class="btn btn-outline btn-sm" onclick="exportWithQuotaCheck(downloadManualMd)">下载 MD</button>
+      </div>
+    </div>
+
+    <!-- 免费体验转化引导横幅 -->
+    <div class="trial-banner" id="trial-banner">
+      <span>当前为<b>免费体验预览模式</b>（含 2 次免费导出体验，预览带水印提示）。兑换 50 SKU 卡密即可移除水印并解锁批量商用导出！</span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a id="banner-pay-btn" class="btn btn-emerald btn-sm" href="{{MBD_PAY_URL}}" target="_blank" rel="noopener">¥29.9 购买 50 SKU 卡密</a>
+        <button class="btn btn-outline btn-sm" onclick="openRedeemModal()">已有卡密？立即兑换</button>
+      </div>
+    </div>
+
+    <!-- 标签预览面板 -->
+    <div id="panel-label">
+      <div class="label-canvas-wrap">
+        <div class="label-frame">
+          <div class="label-svg-box" id="label-svg-preview">
+            <div style="padding:40px;text-align:center;color:#64748b;">正在生成 70×40mm 矢量预览...</div>
+          </div>
+          <div class="preview-watermark" id="preview-watermark">
+            <span>免费体验预览 · ¥29.9 解锁 50 SKU 无水印商用</span>
+          </div>
+        </div>
+        <div class="spec-badges">
+          <span class="spec-badge">物理尺寸：70 × 40 mm</span>
+          <span class="spec-badge">条码制式：真实 Code 128B 矢量</span>
+          <span class="spec-badge">适配平台：Temu / SHEIN / Amazon EU</span>
+          <span class="spec-badge">印刷标准：300DPI 纯黑热敏直出</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 说明书预览面板 -->
+    <div id="panel-manual" style="display:none;">
+      <iframe id="manual-preview-frame" class="manual-iframe" title="EU GPSR 10-Language Manual Preview"></iframe>
+    </div>
+
+    <div class="status-bar">
+      <div><span class="status-dot" id="status-dot"></span><span id="status-text">就绪 · 实时预览模式</span></div>
+      <div>Powered by Pod D GPSR Engine · 100% 纯标准库零依赖</div>
+    </div>
+  </section>
+</main>
+
+<!-- 面包多 Pay 卡密兑换弹窗 -->
+<div class="modal-backdrop" id="redeem-modal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>面包多 Pay · ¥29.9 购买 50 SKU 卡密 &amp; 兑换</h3>
+      <button class="modal-close" onclick="closeRedeemModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="pricing-box">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;">
+          <strong>标准合规包（Temu / SHEIN 卖家主推）</strong>
+          <span class="price-tag">¥29.9</span>
+        </div>
+        <div style="font-size:12.5px;color:#475569;margin-top:6px;">
+          包含 <b>50 个 SKU</b> 全套正式商用额度（70×40mm 高精矢量标签 + 10 国语言 A4/A5 说明书），折合仅 <b>¥0.6/SKU</b>。<br/>
+          支持支付宝/微信直付，支付成功秒发唯一卡密（格式：<code>GPSR50-XXXX-XXXX</code>）。
+        </div>
+        <div style="margin-top:12px;">
+          <a id="modal-pay-btn" href="{{MBD_PAY_URL}}" target="_blank" rel="noopener" class="btn btn-emerald" style="width:100%;justify-content:center;">
+            ¥29.9 购买 50 SKU 卡密（支付宝自动发码）&rarr;
+          </a>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>粘贴面包多自动发放的卡密（单张到账 50 SKU，防重复使用）</label>
+        <input id="redeem-code-input" type="text" placeholder="例如：GPSR50-XXXX-XXXX" />
+      </div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:6px;" onclick="submitRedeem()">
+        立即验证卡密并到账 50 SKU
+      </button>
+      <div id="redeem-msg" class="msg-box"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const ALL_ICONS = [
+  { id: "CE", label: "CE 认证" },
+  { id: "UKCA", label: "UKCA" },
+  { id: "RECYCLE", label: "环保回收" },
+  { id: "AGE_0_3", label: "0-3岁警示" },
+  { id: "WARNING", label: "安全警示" },
+  { id: "WEEE", label: "WEEE 垃圾桶" },
+];
+
+const ALL_LANGS = [
+  { id: "EN", label: "EN 英语" },
+  { id: "DE", label: "DE 德语" },
+  { id: "FR", label: "FR 法语" },
+  { id: "ES", label: "ES 西语" },
+  { id: "IT", label: "IT 意语" },
+  { id: "NL", label: "NL 荷语" },
+  { id: "PL", label: "PL 波语" },
+  { id: "PT", label: "PT 葡语" },
+  { id: "SE", label: "SE 瑞语" },
+  { id: "CZ", label: "CZ 捷语" },
+];
+
+const DEFAULT_DEMO = {
+  product_name: "Silicone Magnetic Building Blocks Set (36 PCS)",
+  sku: "TM-BLK-2026-36",
+  batch_no: "BN20261205A",
+  barcode_value: "TMBLK202636",
+  material: "Food-Grade Silicone, ABS, Neodymium Magnet",
+  age_grade: "3+ Years",
+  origin: "Made in China",
+  manufacturer: {
+    name: "Shenzhen Xingtan Creative Toys Co., Ltd.",
+    address: "Room 502, Bldg B, Longhua Tech Park, Shenzhen, 518109, Guangdong, China",
+    email: "compliance@xingtan-toys.example.com",
+  },
+  eu_rep: {
+    name: "APEX CE SPECIALISTS GMBH",
+    address: "Grafenberger Allee 277, 40237 Düsseldorf, Germany",
+    email: "info@apex-ce.example.de",
+  },
+  icons: ["CE", "UKCA", "RECYCLE", "AGE_0_3", "WARNING"],
+  custom_warning: "WARNING: Contains small parts & magnets. Choking hazard for children under 3 years.",
+  languages: ["EN", "DE", "FR", "ES", "IT", "NL", "PL", "PT", "SE", "CZ"],
+};
+
+let currentBundle = null;
+let debounceTimer = null;
+
+function isProUser() {
+  return localStorage.getItem("podd_gpsr_is_pro") === "1";
+}
+function setProUser(flag) {
+  localStorage.setItem("podd_gpsr_is_pro", flag ? "1" : "0");
+}
+function getQuota() {
+  const raw = localStorage.getItem("podd_gpsr_quota_v2");
+  if (raw === null) return 2; // 免费体验 2 次
+  const val = parseInt(raw, 10);
+  return isNaN(val) ? 2 : Math.max(0, val);
+}
+function setQuota(n) {
+  const safe = Math.max(0, n);
+  localStorage.setItem("podd_gpsr_quota_v2", String(safe));
+  updateQuotaUI();
+}
+function updateQuotaUI() {
+  const q = getQuota();
+  const pro = isProUser();
+  const pill = document.getElementById("quota-pill");
+  const wm = document.getElementById("preview-watermark");
+  const banner = document.getElementById("trial-banner");
+  if (pro) {
+    pill.textContent = `PRO 正式版 · 剩余 ${q} SKU`;
+    pill.className = "quota-pill pro";
+    wm.classList.add("hidden");
+    banner.classList.add("hidden");
+  } else {
+    pill.textContent = `免费体验：剩余 ${q} 次`;
+    pill.className = "quota-pill";
+    wm.classList.remove("hidden");
+    banner.classList.remove("hidden");
+  }
+}
+
+async function syncPayConfig() {
+  try {
+    const resp = await fetch("/api/config");
+    if (!resp.ok) return;
+    const cfg = await resp.json();
+    if (cfg.mbd_pay_url) {
+      ["promo-pay-link", "top-pay-btn", "banner-pay-btn", "modal-pay-btn"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.href = cfg.mbd_pay_url;
+      });
+    }
+  } catch (_) {}
+}
+
+function renderChips(containerId, items, selectedList) {
+  const box = document.getElementById(containerId);
+  box.innerHTML = "";
+  items.forEach(item => {
+    const checked = selectedList.includes(item.id);
+    const label = document.createElement("label");
+    label.className = "chip" + (checked ? " active" : "");
+    label.innerHTML = `<input type="checkbox" value="${item.id}" ${checked ? "checked" : ""}/> ${item.label}`;
+    label.querySelector("input").addEventListener("change", (e) => {
+      label.classList.toggle("active", e.target.checked);
+      schedulePreview();
+    });
+    box.appendChild(label);
+  });
+}
+
+function getCheckedValues(containerId) {
+  return Array.from(document.querySelectorAll(`#${containerId} input:checked`)).map(el => el.value);
+}
+
+function fillForm(data) {
+  document.getElementById("product_name").value = data.product_name || "";
+  document.getElementById("sku").value = data.sku || "";
+  document.getElementById("batch_no").value = data.batch_no || "";
+  document.getElementById("barcode_value").value = data.barcode_value || "";
+  document.getElementById("origin").value = data.origin || "Made in China";
+  document.getElementById("material").value = data.material || "";
+  document.getElementById("age_grade").value = data.age_grade || "";
+  document.getElementById("mfr_name").value = (data.manufacturer && data.manufacturer.name) || "";
+  document.getElementById("mfr_address").value = (data.manufacturer && data.manufacturer.address) || "";
+  document.getElementById("mfr_email").value = (data.manufacturer && data.manufacturer.email) || "";
+  document.getElementById("rep_name").value = (data.eu_rep && data.eu_rep.name) || "";
+  document.getElementById("rep_address").value = (data.eu_rep && data.eu_rep.address) || "";
+  document.getElementById("rep_email").value = (data.eu_rep && data.eu_rep.email) || "";
+  document.getElementById("custom_warning").value = data.custom_warning || "";
+  renderChips("icon-chips", ALL_ICONS, data.icons || []);
+  renderChips("lang-chips", ALL_LANGS, data.languages || ALL_LANGS.map(x => x.id));
+}
+
+function collectPayload() {
+  return {
+    product_name: document.getElementById("product_name").value.trim(),
+    sku: document.getElementById("sku").value.trim(),
+    batch_no: document.getElementById("batch_no").value.trim(),
+    barcode_value: document.getElementById("barcode_value").value.trim(),
+    origin: document.getElementById("origin").value.trim(),
+    material: document.getElementById("material").value.trim(),
+    age_grade: document.getElementById("age_grade").value.trim(),
+    manufacturer: {
+      name: document.getElementById("mfr_name").value.trim(),
+      address: document.getElementById("mfr_address").value.trim(),
+      email: document.getElementById("mfr_email").value.trim(),
+    },
+    eu_rep: {
+      name: document.getElementById("rep_name").value.trim(),
+      address: document.getElementById("rep_address").value.trim(),
+      email: document.getElementById("rep_email").value.trim(),
+    },
+    icons: getCheckedValues("icon-chips"),
+    custom_warning: document.getElementById("custom_warning").value.trim(),
+    languages: getCheckedValues("lang-chips"),
+  };
+}
+
+function setStatus(text, isWarn = false) {
+  document.getElementById("status-text").textContent = text;
+  document.getElementById("status-dot").className = "status-dot" + (isWarn ? " warn" : "");
+}
+
+function schedulePreview() {
+  clearTimeout(debounceTimer);
+  debounceTimer = setTimeout(() => generateNow(false), 320);
+}
+
+async function generateNow(consumeQuota = false) {
+  if (consumeQuota) {
+    if (getQuota() <= 0) {
+      openRedeemModal("您的免费体验次数或 SKU 额度已用完，请购买 ¥29.9 / 50 SKU 卡密继续使用！");
+      return;
+    }
+  }
+  const payload = collectPayload();
+  setStatus("正在调用后端引擎渲染矢量标签与多语种说明书...");
+  try {
+    const resp = await fetch("/api/generate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (!resp.ok) throw new Error("HTTP " + resp.status);
+    const data = await resp.json();
+    currentBundle = data;
+    document.getElementById("label-svg-preview").innerHTML = data.label_svg;
+    document.getElementById("manual-preview-frame").srcdoc = data.manual_html;
+    if (consumeQuota) {
+      setQuota(getQuota() - 1);
+    }
+    setStatus(`生成成功 · SKU ${data.product.sku} · 覆盖 ${data.meta.languages_count} 国语言 · ${data.meta.generated_at}`);
+  } catch (err) {
+    setStatus("未检测到后端服务：请运行 python gpsr_generator.py --serve --port 8090 后访问 http://127.0.0.1:8090", true);
+    document.getElementById("label-svg-preview").innerHTML =
+      '<div style="padding:28px;text-align:center;color:#991b1b;font-size:13px;">当前为静态文件模式，请启动内置服务：<br><code style="background:#fee2e2;padding:3px 6px;border-radius:4px;">python gpsr_generator.py --serve --port 8090</code><br>然后打开 <b>http://127.0.0.1:8090</b> 即可实时渲染与导出。</div>';
+  }
+}
+
+function exportWithQuotaCheck(actionFn) {
+  if (!currentBundle) {
+    alert("请先生成合规标签与说明书");
+    return;
+  }
+  const q = getQuota();
+  if (q <= 0) {
+    openRedeemModal("您的免费体验 2 次已用完！请购买 ¥29.9 / 50 SKU 卡密（支付宝自动发码）立即解锁无水印高清导出。");
+    return;
+  }
+  setQuota(q - 1);
+  actionFn();
+}
+
+function switchTab(tab) {
+  document.getElementById("tab-label").classList.toggle("active", tab === "label");
+  document.getElementById("tab-manual").classList.toggle("active", tab === "manual");
+  document.getElementById("panel-label").style.display = tab === "label" ? "block" : "none";
+  document.getElementById("panel-manual").style.display = tab === "manual" ? "block" : "none";
+}
+
+function downloadBlob(content, filename, mime) {
+  const blob = new Blob([content], { type: mime });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function downloadSvg() {
+  downloadBlob(currentBundle.label_svg, `GPSR_Label_${currentBundle.product.sku}_70x40mm.svg`, "image/svg+xml;charset=utf-8");
+}
+
+function downloadManualMd() {
+  downloadBlob(currentBundle.manual_md, `GPSR_Manual_${currentBundle.product.sku}_10Lang.md`, "text/markdown;charset=utf-8");
+}
+
+function openPrintLabel() {
+  const w = window.open("", "_blank");
+  w.document.open();
+  w.document.write(currentBundle.label_html);
+  w.document.close();
+}
+
+function openPrintManual() {
+  const w = window.open("", "_blank");
+  w.document.open();
+  w.document.write(currentBundle.manual_html);
+  w.document.close();
+}
+
+function openRedeemModal(tipMessage = "") {
+  const msgEl = document.getElementById("redeem-msg");
+  if (tipMessage) {
+    msgEl.className = "msg-box err";
+    msgEl.textContent = tipMessage;
+  } else {
+    msgEl.className = "msg-box";
+    msgEl.textContent = "";
+  }
+  document.getElementById("redeem-modal").classList.add("open");
+}
+function closeRedeemModal() {
+  document.getElementById("redeem-modal").classList.remove("open");
+}
+
+async function submitRedeem() {
+  const code = document.getElementById("redeem-code-input").value.trim();
+  const msgEl = document.getElementById("redeem-msg");
+  if (!code) {
+    msgEl.className = "msg-box err";
+    msgEl.textContent = "请输入卡密兑换码（格式：GPSR50-XXXX-XXXX）。";
+    return;
+  }
+  try {
+    const resp = await fetch("/api/redeem", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code }),
+    });
+    const data = await resp.json();
+    if (resp.ok && data.ok) {
+      setProUser(true);
+      setQuota(getQuota() + data.credits_added);
+      msgEl.className = "msg-box ok";
+      msgEl.textContent = data.message;
+      document.getElementById("redeem-code-input").value = "";
+    } else {
+      msgEl.className = "msg-box err";
+      msgEl.textContent = data.message || "兑换失败，请检查卡密。";
+    }
+  } catch (e) {
+    msgEl.className = "msg-box err";
+    msgEl.textContent = "无法连接后端校验服务，请确认已启动 gpsr_generator.py --serve。";
+  }
+}
+
+function loadDemoData() {
+  fillForm(DEFAULT_DEMO);
+  generateNow(false);
+}
+
+// 绑定输入实时防抖预览
+document.querySelectorAll("input, textarea").forEach(el => {
+  if (el.id !== "redeem-code-input") {
+    el.addEventListener("input", schedulePreview);
+  }
+});
+
+// 初始化
+updateQuotaUI();
+syncPayConfig();
+loadDemoData();
+</script>
+</body>
+</html>

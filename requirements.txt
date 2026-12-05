@@ -1,0 +1,3 @@
+# Pod D EU GPSR 合规标签与 10 国说明书生成器
+# 100% 纯 Python 标准库实现（Python 3.10+ / 3.12），零外部第三方依赖。
+# 此文件用于兼容 Render / Railway / Fly.io 等云托管平台的 Python 自动构建检测。
